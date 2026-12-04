@@ -1,0 +1,500 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+</head>
+<body>
+<title>Hexápodo mosca v2</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Schibsted+Grotesk:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+<style>
+/* VOICE work: revisión de diseño de un equipo de mecatrónica
+   IDEA hoja de revisión de taller: el robot de antes y el de ahora sobre la mesa, cada cambio numerado
+   PICTURE visor 3D que camina: original, v2 o los dos lado a lado, con las piezas de cada mejora resaltables
+   COLOUR piedra de taller, tinta negra, ladrillo (PLA+ de la v2), gris (PLA de la original), amarillo para resaltar
+   TYPE Schibsted Grotesk 800 + Schibsted Grotesk
+   LAYOUT laptop: título y 4 cifras arriba, visor ancho con la lista de mejoras al lado; teléfono: título, visor, botones, lista */
+:root{color-scheme:light dark;
+--bg:light-dark(#e7e4df,#171513);--panel:light-dark(#f6f4f0,#211e1b);--ink:light-dark(#161412,#ece8e2);--muted:light-dark(#5d5750,#a9a199);
+--line:light-dark(#cbc6be,#3a3530);--brick:light-dark(#c8371e,#ef6a4f);--brick-ink:#fff;--grey:light-dark(#8b867e,#8f8981);--hi:#f2c230;
+--stage:light-dark(#dcd8d1,#1f1c19);--good:light-dark(#1f7a4a,#6fd39d)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{background:var(--bg);color:var(--ink);font:16px/1.55 "Schibsted Grotesk",system-ui,sans-serif;overflow-x:clip;margin:0}
+.band{padding-block:clamp(24px,3.5vw,48px);padding-left:max(5vw,16px,env(safe-area-inset-left,0px));padding-right:max(5vw,16px,env(safe-area-inset-right,0px))}
+.in{max-width:1240px;margin:0 auto}
+h1{font-weight:800;font-size:clamp(32px,4.6vw,50px);line-height:1.05;letter-spacing:-.02em;margin:0 0 10px;max-width:22ch}
+h2{font-weight:800;font-size:clamp(24px,3vw,32px);line-height:1.1;letter-spacing:-.015em;margin:0 0 8px}
+h3{font-size:18px;line-height:1.25;margin:0}
+p{margin:0 0 10px}
+.lede{color:var(--muted);max-width:68ch;margin:0}
+.head{display:grid;grid-template-columns:minmax(0,1.15fr) minmax(0,1fr);gap:34px;align-items:end}
+@media(max-width:900px){.head{grid-template-columns:minmax(0,1fr);gap:0}}
+.figs{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));border-top:2px solid var(--ink);margin-top:22px}
+.fig1{border-bottom:1px solid var(--line)}
+.fig1:nth-child(odd){padding-left:0!important;border-left:0!important}
+.fig1{padding:12px 16px 14px 0}
+.fig1+.fig1{padding-left:16px;border-left:1px solid var(--line)}
+.fig1 b{display:block;font-size:14px;font-weight:600}
+.fig1 .n{font-size:30px;font-weight:800;line-height:1.1;font-variant-numeric:tabular-nums;white-space:nowrap}
+.fig1 .n s{color:var(--grey);font-weight:600;font-size:20px;text-decoration:none}
+.fig1 .n em{font-style:normal;color:var(--brick)}
+.fig1 small{color:var(--muted);font-size:13px}
+.layout{display:grid;grid-template-columns:minmax(0,1fr) 320px;gap:18px;margin-top:22px;align-items:stretch}
+@media(max-width:960px){.layout{grid-template-columns:minmax(0,1fr)}}
+.stage{position:relative;height:clamp(380px,56vw,600px);border:1px solid var(--line);border-radius:6px;overflow:hidden;background:var(--stage)}
+.stage canvas{display:block;width:100%;height:100%;touch-action:none;cursor:grab}
+.tag{position:absolute;bottom:12px;padding:4px 10px;border-radius:4px;font-size:13px;font-weight:700;pointer-events:none}
+.tag.o{left:12px;background:var(--panel);color:var(--ink);border:1px solid var(--line)}
+.tag.v{right:12px;background:var(--brick);color:var(--brick-ink)}
+.nogl{position:absolute;inset:0;display:grid;place-items:center;padding:24px;text-align:center;color:var(--muted)}
+.bar{display:flex;flex-wrap:wrap;gap:8px 14px;align-items:center;margin-top:10px}
+.seg{display:inline-flex;border:1px solid var(--line);border-radius:6px;overflow:hidden;background:var(--panel)}
+.seg button,.btn{font:600 14px/1 inherit;font-family:inherit;color:var(--ink);background:transparent;border:0;padding:11px 13px;cursor:pointer;min-height:42px}
+.seg button+button{border-left:1px solid var(--line)}
+.seg button[aria-pressed=true]{background:var(--ink);color:var(--bg)}
+.btn{border:1px solid var(--line);border-radius:6px;background:var(--panel)}
+.btn[aria-pressed=true]{background:var(--brick);color:var(--brick-ink);border-color:var(--brick)}
+.seg button:focus-visible,.btn:focus-visible,.mej:focus-visible{outline:3px solid var(--hi);outline-offset:1px}
+.hint{color:var(--muted);font-size:13px;margin:8px 0 0}
+.list{display:flex;flex-direction:column;border:1px solid var(--line);border-radius:6px;background:var(--panel);overflow:hidden}
+.list h3{padding:12px 14px;border-bottom:1px solid var(--line);font-size:15px}
+.mej{display:grid;grid-template-columns:28px minmax(0,1fr);gap:8px;align-items:start;text-align:left;font:inherit;font-size:14px;line-height:1.35;color:var(--ink);background:transparent;border:0;border-bottom:1px solid var(--line);padding:9px 14px;cursor:pointer;flex:1}
+.mej:last-child{border-bottom:0}
+.mej i{font-style:normal;font-weight:800;display:grid;place-items:center;width:24px;height:24px;border-radius:50%;background:var(--brick);color:var(--brick-ink);font-size:12px}
+.mej[aria-pressed=true]{background:color-mix(in srgb,var(--hi) 30%,transparent)}
+.mej small{display:block;color:var(--muted);font-size:12.5px}
+.cards{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:0 34px;margin-top:18px}
+@media(max-width:760px){.cards{grid-template-columns:minmax(0,1fr)}}
+.card{padding:18px 0;border-top:1px solid var(--line);display:grid;grid-template-columns:40px minmax(0,1fr);gap:4px 12px}
+.card>i{font-style:normal;font-weight:800;font-size:15px;width:34px;height:34px;border-radius:50%;display:grid;place-items:center;background:var(--brick);color:var(--brick-ink);grid-row:span 5}
+.card p{font-size:15.5px;margin:0}
+.card .q{color:var(--muted)}
+.card .q b{color:var(--ink)}
+.dato{justify-self:start;margin-top:6px;font-size:13.5px;font-weight:600;padding:3px 9px;border-radius:4px;background:color-mix(in srgb,var(--brick) 14%,transparent);color:var(--ink)}
+.see{justify-self:start;font:600 13.5px inherit;font-family:inherit;color:var(--brick);background:none;border:0;padding:6px 0;cursor:pointer;text-decoration:underline}
+.two{display:grid;grid-template-columns:minmax(0,1.1fr) minmax(0,1fr);gap:34px;margin-top:16px}
+@media(max-width:860px){.two{grid-template-columns:minmax(0,1fr)}}
+.scroll{overflow-x:auto}
+table{border-collapse:collapse;width:100%;font-size:15px}
+th,td{text-align:left;padding:8px 10px 8px 0;border-bottom:1px solid var(--line);vertical-align:top}
+thead th{font-size:13px;color:var(--muted);font-weight:600;border-bottom:2px solid var(--ink)}
+td.num{white-space:nowrap;font-variant-numeric:tabular-nums}
+td.v2{color:var(--brick);font-weight:700}
+.rows{display:grid;gap:12px;margin-top:10px}
+.row{display:grid;grid-template-columns:150px minmax(0,1fr) 56px;gap:10px;align-items:center;font-size:14px}
+.track{position:relative;height:26px;background:color-mix(in srgb,var(--line) 55%,transparent);border-radius:3px}
+.track span{position:absolute;left:0;top:0;bottom:0;border-radius:3px}
+.track .lim{position:absolute;top:-4px;bottom:-4px;width:0;border-left:2px dashed var(--ink)}
+.row output{font-weight:700;font-variant-numeric:tabular-nums;text-align:right}
+.legend{font-size:13px;color:var(--muted);margin-top:8px}
+ol.steps{margin:12px 0 0;padding-left:22px}
+ol.steps li{margin-bottom:8px}
+.note{font-size:13.5px;color:var(--muted)}
+details{margin-top:14px;border-top:1px solid var(--line);padding-top:10px}
+summary{cursor:pointer;font-weight:600}
+@media(max-width:600px){table{font-size:13px}th,td{padding:6px 4px}.row{grid-template-columns:104px minmax(0,1fr) 46px}.fig1 .n{font-size:21px}.fig1 .n s{font-size:15px}}
+</style>
+
+<header class="band"><div class="in head"><div>
+<h1>Hexápodo mosca v2: menos esfuerzo en los servos, paso más largo y más estable</h1>
+<p class="lede">Rediseño libre, sin las reglas de la competencia. Se queda lo que ya funciona (18 servos, PCA9685, ESP32, marcha trípode, PLA+ y TPU) y se cambia lo que hacía sufrir a la araña: la palanca del fémur, el peso arriba y las articulaciones sostenidas solo por el eje del servo.</p></div>
+<div class="figs" id="figs">
+ <div class="fig1"><b>Esfuerzo del servo del fémur</b><div class="n"><s id="f-tq-o">50 %</s> → <em id="f-tq-v">25 %</em></div><small>de su fuerza máxima, parado en 3 patas</small></div>
+ <div class="fig1"><b>Largo de cada paso</b><div class="n"><s id="f-st-o">35 mm</s> → <em id="f-st-v">45 mm</em></div><small id="f-st-s">más avance con el mismo ritmo</small></div>
+ <div class="fig1"><b>Inclinación antes de volcar</b><div class="n"><s id="f-tip-o">42°</s> → <em id="f-tip-v">47°</em></div><small>apoyado en un trípode</small></div>
+ <div class="fig1"><b>Despeje bajo el cuerpo</b><div class="n"><s id="f-cl-o">26 mm</s> → <em id="f-cl-v">32 mm</em></div><small id="f-cl-s">y 52 mm en postura alta</small></div>
+</div>
+</div></header>
+
+<section class="band" style="padding-top:0"><div class="in">
+<div class="layout">
+ <div>
+  <div class="stage" id="stage"><span class="tag o" id="tagO" hidden>Original</span><span class="tag v" id="tagV" hidden>v2 mejorada</span></div>
+  <div class="bar">
+   <div class="seg" role="group" aria-label="Qué robot ver">
+    <button id="m-o" aria-pressed="false">Original</button><button id="m-v" aria-pressed="false">v2</button><button id="m-b" aria-pressed="true">Lado a lado</button>
+   </div>
+   <button class="btn" id="walk" aria-pressed="true">Pausar</button>
+   <button class="btn" id="high" aria-pressed="false">Postura alta (v2)</button>
+   <button class="btn" id="cog" aria-pressed="true">Centro de gravedad</button>
+   <div class="seg" role="group" aria-label="Vista">
+    <button data-v="tq">3/4</button><button data-v="fr">Frente</button><button data-v="si">Lado</button><button data-v="up">Arriba</button>
+   </div>
+  </div>
+  <p class="hint">Arrastra para girar, rueda o pellizca para acercar. Los dos caminan al mismo ritmo: el piso de cada uno se mueve según lo que avanza. La esfera amarilla con su línea es el centro de gravedad.</p>
+ </div>
+ <div class="list" id="list"><h3>Toca una mejora para ver sus piezas</h3></div>
+</div>
+</div></section>
+
+<section class="band" style="padding-top:8px"><div class="in">
+<h2>Las 10 mejoras y por qué ayudan</h2>
+<p class="lede">Cada una ataca un problema que vimos en el prototipo. Las primeras cuatro son las que más ayudan a caminar; si solo pueden hacer algunas, empiecen por ahí.</p>
+<div class="cards" id="cards"></div>
+</div></section>
+
+<section class="band" style="padding-top:8px"><div class="in">
+<h2>Los números: la v2 trabaja más holgada</h2>
+<div class="two">
+ <div>
+  <h3>Qué tanto se esfuerza el servo del fémur</h3>
+  <p class="note">El fémur es la articulación que carga el cuerpo. Regla de taller: un servo que trabaja arriba del 30 % de su fuerza todo el tiempo se calienta, tiembla y se gasta. Al caminar el esfuerzo casi se duplica (una pata carga más que otra, arrancones), por eso va la barra "caminando".</p>
+  <div class="rows" id="tq"></div>
+  <p class="legend">Línea punteada: 100 % = el servo ya no puede (se frena). Fuerza usada: MG90S ≈ 2.0 kg·cm y MG92B ≈ 3.4 kg·cm a 5.8 V.</p>
+  <h3 style="margin-top:22px">Cómo se calcula (para que lo puedan explicar)</h3>
+  <p class="note" id="calc"></p>
+ </div>
+ <div>
+  <h3>Original contra v2</h3>
+  <div class="scroll"><table><thead><tr><th>Dato</th><th>Original</th><th>v2</th></tr></thead><tbody id="cmp"></tbody></table></div>
+ </div>
+</div>
+<details><summary>De dónde sale el peso y el centro de gravedad (tabla por pieza)</summary>
+<div class="two"><div class="scroll"><table><thead><tr><th>Original</th><th>g</th><th>altura</th></tr></thead><tbody id="mo"></tbody></table></div>
+<div class="scroll"><table><thead><tr><th>v2</th><th>g</th><th>altura</th></tr></thead><tbody id="mv"></tbody></table></div></div>
+<p class="note">Altura = mm sobre el piso, parado. Los pesos son estimados (hojas de datos y piezas parecidas), no pesados en báscula. Cuando armen la v2, pésenla y cambien estos números.</p>
+</details>
+</div></section>
+
+<section class="band" style="padding-top:8px"><div class="in">
+<div class="two">
+ <div>
+  <h2>Qué hay que comprar de más</h2>
+  <div class="scroll"><table><thead><tr><th>Pieza</th><th>Cant.</th><th>Aprox. MXN</th></tr></thead><tbody>
+   <tr><td>Servo MG92B (solo fémures)</td><td class="num">6</td><td class="num">$720–1,080</td></tr>
+   <tr><td>Balero 683ZZ (3 × 7 × 3 mm) + tornillo M3 × 12</td><td class="num">18</td><td class="num">$250–400</td></tr>
+   <tr><td>MPU6050 (acelerómetro y giroscopio)</td><td class="num">1</td><td class="num">$50–80</td></tr>
+   <tr><td>VL53L0X para mirar el piso</td><td class="num">1</td><td class="num">$80–120</td></tr>
+   <tr><td>Mini-560 o MP1584 a 5 V (reemplaza al LM7805)</td><td class="num">1</td><td class="num">$40–70</td></tr>
+   <tr><td>Insertos de calor M3</td><td class="num">20</td><td class="num">$60–100</td></tr>
+   <tr><td>LiPo 2S 1500 mAh (opcional; la de 1200 sirve)</td><td class="num">1</td><td class="num">$250–350</td></tr>
+   <tr><td><b>Total sin pila nueva</b></td><td></td><td class="num"><b>$1,200–1,850</b></td></tr>
+  </tbody></table></div>
+  <p class="note">Entre 7 son unos $170–265 cada quien. Precios de referencia de Mercado Libre y tiendas de electrónica, sin revisar tienda por tienda. Se reusan los 12 MG90S de coxa y tibia, las 2 PCA9685, los 2 XL4015 y la ESP32. Los 6 MG90S de fémur que sobran quedan de repuesto.</p>
+ </div>
+ <div>
+  <h2>En qué orden lo haría</h2>
+  <ol class="steps">
+   <li><b>Una pata v2 primero.</b> Imprimir coxa en U, fémur doble y tibia con nervios, ponerle baleros y probarla con el programa de prueba de patas que ya tienen. Si la pata no tiembla con peso encima, sigue lo demás.</li>
+   <li><b>Cambiar los 6 servos de fémur por MG92B.</b> Tienen el mismo tamaño y los mismos barrenos que el MG90S, así que el marco casi no cambia.</li>
+   <li><b>Cuerpo sándwich y pila al centro.</b> Imprimir las dos placas aligeradas con insertos M3, acomodar pila y XL4015 adentro.</li>
+   <li><b>Electrónica plana.</b> Pasar lo de la placa perforada a una placa de 80 × 80 que vaya acostada arriba, con la Mini-560 en lugar del LM7805.</li>
+   <li><b>Programa.</b> Cambiar las medidas de la pata (26 / 42 / 72 mm), la coxa a ±22° y agregar el MPU6050 para que el modo subida se prenda solo.</li>
+   <li><b>Cabeza y sensores al final.</b> Dos VL53L0X al frente y uno al piso; el código de esquivar ya existe.</li>
+  </ol>
+  <p class="note">Esto es un modelo de concepto: las piezas y medidas son la propuesta, falta dibujarlas en SolidWorks y revisar choques con las piezas reales. Pídeme los planos de alguna pieza y la dibujo con medidas.</p>
+ </div>
+</div>
+</div></section>
+
+<script>
+{
+/* ---------- datos y cálculos (no dependen de three.js) ---------- */
+const G=9.81, DYN=2;
+const SERVO={MG90S:2.0, MG92B:3.4};
+const R={
+ o:{name:'Original',mounts:[[38,-55,45],[42,0,0],[38,55,-45]],coxa:25,L1:45,L2:65,fem:15,femHigh:15,gait:15,lift:18,botRel:-27.75,femServo:'MG90S',
+  mass:[['6 servos de coxa MG90S',80.4,-4.35],['6 servos de fémur MG90S',80.4,0],['6 servos de tibia MG90S',80.4,11.65],['6 coxas PLA+',36,6.65],['6 fémures PLA+',30,5.65],['6 tibias + pies',48,-18.35],['Placas superior e inferior',60,-14.35],['Pila 2S 1200 mAh',75,-16.35],['2 PCA9685',18,0.65],['2 XL4015 (arriba)',30,41.65],['Placa perforada + ESP32 + LM7805',55,43.65],['Separadores y tornillos',30,11.65],['Sensores (2 VL53L0X + 2 HC-SR04)',25,-13.35],['Cables',35,16.65]]},
+ v:{name:'v2',mounts:[[42,-68,45],[55,0,0],[42,68,-45]],coxa:26,L1:42,L2:72,fem:35,femHigh:5,gait:22,lift:22,botRel:-16,femServo:'MG92B',
+  mass:[['6 servos de coxa MG90S',80.4,0],['6 servos de fémur MG92B',82.8,0],['6 servos de tibia MG90S',80.4,24.1],['6 coxas en U',48,0],['6 fémures doble placa',42,12],['6 tibias con nervios + pies',54,-12],['18 baleros 683ZZ + tornillos',22,8],['Placas aligeradas',55,0],['Tapa',15,33],['Pila 2S 1500 mAh (al centro)',85,-3.5],['Placa 80×80 + ESP32 + 2 PCA9685 + MPU6050',60,21],['2 XL4015 + Mini-560 (adentro)',33,0],['Cabeza + 3 VL53L0X',15,-2],['Insertos y tornillos',30,4],['Cables (más cortos)',25,9]]}
+};
+const rad=d=>d*Math.PI/180;
+function stats(c,femDeg){
+ const H=c.L2-c.L1*Math.sin(rad(femDeg)), reach=c.L1*Math.cos(rad(femDeg)), Rf=c.coxa+reach;
+ const m=c.mass.reduce((s,a)=>s+a[1],0), cogRel=c.mass.reduce((s,a)=>s+a[1]*a[2],0)/m, cog=H+cogRel;
+ const lever=reach, Nmm=m/1000*G/3*lever, kgcm=Nmm/98.1, pct=kgcm/SERVO[c.femServo]*100;
+ const stride=2*Rf*Math.sin(rad(c.gait));
+ const feet=c.mounts.map(([x,z,a])=>[x+Rf*Math.cos(rad(a)), z-Rf*Math.sin(rad(a))]);
+ const FR=feet[0], RR=feet[2], ML=[-feet[1][0],feet[1][1]];
+ const dl=(p,q)=>Math.abs(p[0]*q[1]-q[0]*p[1])/Math.hypot(q[0]-p[0],q[1]-p[1]);
+ const margin=Math.min(dl(FR,RR),dl(FR,ML),dl(RR,ML));
+ const tip=Math.atan(margin/cog)*180/Math.PI;
+ return {H,reach,Rf,m,cogRel,cog,lever,kgcm,pct,stride,margin,tip,clear:H+c.botRel};
+}
+const So=stats(R.o,R.o.fem), Sv=stats(R.v,R.v.fem), SvH=stats(R.v,R.v.femHigh);
+const f0=n=>Math.round(n), f1=n=>n.toFixed(1);
+const $=id=>document.getElementById(id);
+$('f-tq-o').textContent=f0(So.pct)+' %'; $('f-tq-v').textContent=f0(Sv.pct)+' %';
+$('f-st-o').textContent=f0(So.stride)+' mm'; $('f-st-v').textContent=f0(Sv.stride)+' mm';
+$('f-st-s').textContent='+'+f0((Sv.stride/So.stride-1)*100)+' % de avance con el mismo ritmo';
+$('f-tip-o').textContent=f0(So.tip)+'°'; $('f-tip-v').textContent=f0(Sv.tip)+'°';
+$('f-cl-o').textContent=f0(So.clear)+' mm'; $('f-cl-v').textContent=f0(Sv.clear)+' mm';
+$('f-cl-s').textContent='y '+f0(SvH.clear)+' mm en postura alta (zonas rugosas)';
+
+const bars=[['Original, parado',So.pct,'var(--grey)'],['Original, caminando',So.pct*DYN,'var(--grey)'],['v2, parado',Sv.pct,'var(--brick)'],['v2, caminando',Sv.pct*DYN,'var(--brick)']];
+const SC=120;
+$('tq').innerHTML=bars.map(b=>`<div class="row"><span>${b[0]}</span><div class="track"><span style="width:${Math.min(b[1],SC)/SC*100}%;background:${b[2]}"></span><i class="lim" style="left:${100/SC*100}%"></i></div><output>${f0(b[1])} %</output></div>`).join('');
+$('calc').innerHTML=`Peso entre 3 patas apoyadas: ${f0(So.m)} g × 9.81 ÷ 3 = <b>${f1(So.m/1000*G/3)} N</b> por pata. El servo del fémur lo sostiene con una palanca igual a la distancia horizontal de su eje al pie. En la original esa distancia es 45 × cos 15° = <b>${f1(So.lever)} mm</b>: ${f1(So.m/1000*G/3)} N × ${f1(So.lever)} mm = ${f1(So.kgcm)} kg·cm, la mitad de lo que da un MG90S. En la v2 la palanca baja a 42 × cos 35° = <b>${f1(Sv.lever)} mm</b> y el servo es más fuerte: ${f1(Sv.kgcm)} kg·cm de 3.4. Si la tibia queda vertical, su servo casi no carga peso: la fuerza pasa derecho por su eje.`;
+
+const rows=[
+ ['Peso estimado',f0(So.m)+' g',f0(Sv.m)+' g'],
+ ['Largo de pata (coxa / fémur / tibia)','25 / 45 / 65 mm','26 / 42 / 72 mm'],
+ ['Ángulo del fémur parado','15°','35° (5° en alta)'],
+ ['Palanca del fémur',f1(So.lever)+' mm',f1(Sv.lever)+' mm'],
+ ['Servo del fémur','MG90S, 2.0 kg·cm','MG92B, 3.4 kg·cm'],
+ ['Esfuerzo del fémur parado',f0(So.pct)+' %',f0(Sv.pct)+' %'],
+ ['Giro de coxa al caminar','±15°','±22°'],
+ ['Largo del paso',f0(So.stride)+' mm',f0(Sv.stride)+' mm'],
+ ['Centro de gravedad (altura)',f0(So.cog)+' mm',f0(Sv.cog)+' mm'],
+ ['Despeje bajo el cuerpo',f0(So.clear)+' mm',f0(Sv.clear)+' / '+f0(SvH.clear)+' mm'],
+ ['Margen en trípode',f0(So.margin)+' mm',f0(Sv.margin)+' mm'],
+ ['Inclinación antes de volcar',f0(So.tip)+'°',f0(Sv.tip)+'°'],
+ ['Altura total','≈ 110 mm (torre)','≈ 85 mm (plana)'],
+ ['Articulaciones con balero','0 de 18','18 de 18'],
+ ['5 V para la ESP32','LM7805 (se calentó)','Mini-560 (conmutado)'],
+ ['Sensores','2 VL53L0X + 2 HC-SR04','3 VL53L0X + MPU6050']];
+$('cmp').innerHTML=rows.map(r=>`<tr><td>${r[0]}</td><td class="num">${r[1]}</td><td class="num v2">${r[2]}</td></tr>`).join('');
+const mt=(c,S)=>c.mass.map(a=>`<tr><td>${a[0]}</td><td class="num">${f1(a[1])}</td><td class="num">${f0(S.H+a[2])}</td></tr>`).join('')+`<tr><td><b>Total / centro de gravedad</b></td><td class="num"><b>${f0(S.m)}</b></td><td class="num"><b>${f0(S.cog)}</b></td></tr>`;
+$('mo').innerHTML=mt(R.o,So); $('mv').innerHTML=mt(R.v,Sv);
+
+const MEJ=[
+ [1,'Tibia larga y vertical, fémur más inclinado','Patas',`Coxa 26, fémur 42 y tibia 72 mm (antes 25 / 45 / 65). Parado, el fémur sube 35° y la tibia baja derecha al piso.`,`El servo del fémur carga el peso con una palanca: la distancia horizontal de su eje al pie. Con el fémur más inclinado esa palanca baja de ${f1(So.lever)} a ${f1(Sv.lever)} mm. Y como la tibia es más larga, el cuerpo queda más alto del piso sin que los servos trabajen más.`,`Palanca −${f0((1-Sv.lever/So.lever)*100)} %`],
+ [2,'Servo MG92B solo en los 6 fémures','Servos',`Cambiar los 6 MG90S de fémur por MG92B: mismo tamaño (23 × 12 mm) y barrenos, pero 3.5 kg·cm en vez de 2.2 a 6 V. Coxa y tibia siguen con MG90S.`,`El fémur es el que sostiene el cuerpo; coxa y tibia casi no cargan peso. Gastar en servos fuertes solo donde hace falta es lo eficiente. Con esto el fémur pasa de trabajar a la mitad de su fuerza a una cuarta parte, así no tiembla ni se calienta.`,`${f0(So.pct)} % → ${f0(Sv.pct)} % de esfuerzo`],
+ [3,'Balero del otro lado de cada articulación','Estructura',`Cada servo queda abrazado: de un lado su eje mueve la pieza y del otro lado un tornillo M3 gira en un balero 683ZZ (3 × 7 × 3 mm). Son 18 baleros.`,`En la original toda la pata cuelga del eje del servo, que es delgado y de plástico por dentro. Eso hace juego (la pata "baila"), dobla el eje y gasta los engranes. Con el balero, el servo solo se encarga de girar; el peso lo carga el balero.`,`0 → 18 apoyos dobles`],
+ [4,'Fémur doble y tibia con nervios','Estructura',`Fémur de dos placas de 3 mm unidas por un alma (como una viga I). Tibia con orilla gruesa y huecos triangulares, como una armadura de puente.`,`La rigidez de una pieza depende mucho de qué tan "alta" es su sección, no solo del material. Dos placas separadas doblan mucho menos que una placa gruesa del mismo peso, y los triángulos no se deforman. Se quita plástico donde no trabaja.`,`Más rígido con casi el mismo peso`],
+ [5,'Cuerpo sándwich más largo','Cuerpo',`Las patas de enfrente y atrás se separan de las de en medio (68 mm en vez de 55). Los servos de coxa van entre dos placas aligeradas, con insertos M3 de calor.`,`Con más espacio entre patas, la coxa puede girar ±22° sin chocar (antes ±15°). Eso hace cada paso ${f0((Sv.stride/So.stride-1)*100)} % más largo con el mismo ritmo, o sea, camina más rápido sin mover los servos más rápido. Entre dos placas, la coxa también queda sujeta arriba y abajo.`,`Paso ${f0(So.stride)} → ${f0(Sv.stride)} mm`],
+ [6,'Pila al centro y abajo, sin torre','Peso',`La pila queda acostada en medio del sándwich, justo debajo del centro del robot. Desaparece la torre de la placa perforada a 4 cm de altura.`,`El robot vuelca cuando la línea que baja de su centro de gravedad se sale del triángulo de patas apoyadas. Con el peso al centro y la base más ancha, aguanta ${f0(Sv.tip)}° de inclinación antes de volcar (antes ${f0(So.tip)}°). Además, peso centrado = las 6 patas cargan parejo.`,`Vuelco ${f0(So.tip)}° → ${f0(Sv.tip)}°`],
+ [7,'Electrónica plana a la medida','Electrónica',`Una placa de 80 × 80 acostada arriba del cuerpo con la ESP32, las 2 PCA9685 y el MPU6050. Conectores en vez de cables largos, y canales en la coxa para los cables de los servos.`,`Menos altura y menos cable = menos peso arriba, menos caída de voltaje y menos falsos contactos al vibrar. Todo se ve y se desconecta fácil para la exposición.`,`Altura total ≈ 110 → 85 mm`],
+ [8,'Energía sin LM7805','Electrónica',`La ESP32 toma 5 V de un convertidor Mini-560 (como un XL4015 pequeño). Los 2 XL4015 de los servos van adentro, junto a la pila, con cables cortos, fusible, interruptor y capacitores de 1000 µF.`,`El LM7805 es lineal: el voltaje que sobra (7.4 − 5 = 2.4 V) lo convierte en calor; por eso se les calentó y falló. Un convertidor conmutado casi no se calienta y no se cae cuando los servos jalan corriente.`,`Adiós al regulador que se calentaba`],
+ [9,'Cabeza con 3 sensores y MPU6050','Sensores',`Dos VL53L0X al frente girados 15° a cada lado y un poco hacia arriba, y uno mirando al piso a 45°. Un MPU6050 al centro. Opcional: un microswitch en cada pie.`,`Los dos de enfrente ya los usa el modo AUTO para esquivar. El del piso avisa si hay un escalón o un hueco. El MPU6050 mide la inclinación: el robot sabe solo cuándo va de subida y prende el modo SUBIDA, que hoy se prende a mano.`,`Modo subida automático`],
+ [10,'Pies de bola y tolerancias de impresión','Impresión',`Pie de TPU 95A en forma de bola de 17 mm con 20 % de relleno. Agujeros dibujados +0.2 mm, 4 perímetros, relleno gyroid 40 % en fémur y tibia, y la tibia impresa acostada.`,`La bola toca el piso igual aunque la pata llegue inclinada, y el TPU suave agarra mejor. Si la tibia se imprime parada, las capas quedan atravesadas a la fuerza y se parte; acostada, las capas corren a lo largo y aguanta. Los +0.2 mm evitan lijar.`,`Menos piezas rotas y menos ajuste`]];
+$('cards').innerHTML=MEJ.map(m=>`<article class="card" id="card${m[0]}"><i>${m[0]}</i><h3>${m[1]}</h3><p class="q"><b>Qué cambia:</b> ${m[3]}</p><p class="q"><b>Por qué ayuda:</b> ${m[4]}</p><span class="dato">${m[5]}</span><button class="see" data-sel="${m[0]}">Ver en 3D</button></article>`).join('');
+$('list').insertAdjacentHTML('beforeend',MEJ.map(m=>`<button class="mej" data-sel="${m[0]}" aria-pressed="false"><i>${m[0]}</i><span>${m[1]}<small>${m[2]} · ${m[5]}</small></span></button>`).join(''));
+window.__HEX={R,So,Sv,MEJ,stats};
+}
+</script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
+<script>
+{
+const stage=document.getElementById('stage');
+const {R,MEJ}=window.__HEX;
+if(!window.THREE){stage.insertAdjacentHTML('beforeend','<p class="nogl">No se pudo cargar el visor 3D. Las mejoras y números de abajo siguen completos.</p>');}
+else{
+let renderer;
+try{renderer=new THREE.WebGLRenderer({antialias:true});}catch(e){renderer=null;}
+if(!renderer){stage.insertAdjacentHTML('beforeend','<p class="nogl">Este navegador no tiene WebGL para el modelo 3D.</p>');}
+else{
+renderer.setPixelRatio(Math.min(devicePixelRatio,2));renderer.shadowMap.enabled=true;renderer.shadowMap.type=THREE.PCFSoftShadowMap;
+stage.prepend(renderer.domElement);
+const scene=new THREE.Scene();
+const camera=new THREE.PerspectiveCamera(36,1,1,5000);
+scene.add(new THREE.HemisphereLight(0xffffff,0x8a8070,0.75));
+const sun=new THREE.DirectionalLight(0xffffff,0.75);sun.position.set(160,320,120);sun.castShadow=true;
+sun.shadow.mapSize.set(2048,2048);Object.assign(sun.shadow.camera,{left:-340,right:340,top:340,bottom:-340,near:10,far:900});scene.add(sun);
+
+const M={};
+function mat(c,o){return new THREE.MeshStandardMaterial(Object.assign({color:c,roughness:.62,metalness:.05},o||{}));}
+M.orig=mat(0xd6d2ca);M.v2=mat(0xc8371e);M.servo=mat(0x23262c,{roughness:.5});M.servoB=mat(0x3b4152,{roughness:.45});
+M.steel=mat(0xc3c9cf,{metalness:.8,roughness:.3});M.tpu=mat(0x1e1e1e,{roughness:.9});M.pcb=mat(0x1f6b3a,{roughness:.5});M.perf=mat(0xc9a86a,{roughness:.7});
+M.esp=mat(0x1c2230);M.lipo=mat(0xd8a632,{roughness:.5});M.xl=mat(0x2b5fb3);M.pca=mat(0x1d5aa8);M.mpu=mat(0x6a2c8c);M.sens=mat(0x7a3fbf);
+M.lid=mat(0xffffff,{transparent:true,opacity:.18,roughness:.1});M.cone=new THREE.MeshBasicMaterial({color:0x8a5cf6,transparent:true,opacity:.13,depthWrite:false,side:THREE.DoubleSide});
+M.hi=mat(0xf2c230,{emissive:0x6b4f00,emissiveIntensity:.55});M.cog=mat(0xf2c230,{emissive:0x5a4300,emissiveIntensity:.6});
+
+const tagged=[];
+function mesh(p,g,m,tag){const o=new THREE.Mesh(g,m);o.castShadow=true;o.receiveShadow=true;o.userData.base=m;if(tag){o.userData.tag=tag;tagged.push(o);}p.add(o);return o;}
+function box(p,m,x0,x1,y0,y1,z0,z1,t){const g=new THREE.BoxGeometry(x1-x0,y1-y0,z1-z0);g.translate((x0+x1)/2,(y0+y1)/2,(z0+z1)/2);return mesh(p,g,m,t);}
+function cylY(p,m,x,z,y0,y1,r,t){const g=new THREE.CylinderGeometry(r,r,y1-y0,24);g.translate(x,(y0+y1)/2,z);return mesh(p,g,m,t);}
+function cylZ(p,m,x,y,z0,z1,r,t){const g=new THREE.CylinderGeometry(r,r,z1-z0,24);g.rotateX(Math.PI/2);g.translate(x,y,(z0+z1)/2);return mesh(p,g,m,t);}
+function cylX(p,m,y,z,x0,x1,r,t){const g=new THREE.CylinderGeometry(r,r,x1-x0,20);g.rotateZ(Math.PI/2);g.translate((x0+x1)/2,y,z);return mesh(p,g,m,t);}
+function ball(p,m,x,y,z,r,t){const o=mesh(p,new THREE.SphereGeometry(r,20,14),m,t);o.position.set(x,y,z);return o;}
+function poly(pts){const s=new THREE.Shape();s.moveTo(pts[0][0],pts[0][1]);for(let i=1;i<pts.length;i++)s.lineTo(pts[i][0],pts[i][1]);s.closePath();return s;}
+function holeC(s,x,y,r){const h=new THREE.Path();h.absarc(x,y,r,0,Math.PI*2,true);s.holes.push(h);}
+function slot(L,r){const s=new THREE.Shape();s.moveTo(0,-r);s.lineTo(L,-r);s.absarc(L,0,r,-Math.PI/2,Math.PI/2,false);s.lineTo(0,r);s.absarc(0,0,r,Math.PI/2,Math.PI*1.5,false);return s;}
+function exZ(p,m,shape,z0,z1,t){const g=new THREE.ExtrudeGeometry(shape,{depth:z1-z0,bevelEnabled:false,curveSegments:18});g.translate(0,0,z0);return mesh(p,g,m,t);}
+function slabY(p,m,shape,y0,y1,t){const g=new THREE.ExtrudeGeometry(shape,{depth:y1-y0,bevelEnabled:false,curveSegments:18});g.rotateX(Math.PI/2);g.translate(0,y1,0);return mesh(p,g,m,t);}
+function hull(pts){pts=pts.slice().sort((a,b)=>a[0]-b[0]||a[1]-b[1]);const cr=(o,a,b)=>(a[0]-o[0])*(b[1]-o[1])-(a[1]-o[1])*(b[0]-o[0]);const lo=[],up=[];
+ for(const p of pts){while(lo.length>=2&&cr(lo[lo.length-2],lo[lo.length-1],p)<=0)lo.pop();lo.push(p);}
+ for(let i=pts.length-1;i>=0;i--){const p=pts[i];while(up.length>=2&&cr(up[up.length-2],up[up.length-1],p)<=0)up.pop();up.push(p);}
+ up.pop();lo.pop();return lo.concat(up);}
+function outline(pts,r){const s=[];for(const [x,z] of pts)for(let k=0;k<24;k++){const a=k/24*Math.PI*2;s.push([x+r*Math.cos(a),z+r*Math.sin(a)]);}return hull(s);}
+function servoZ(p,m,cx,z0,z1,t){return box(p,m,cx-16.7,cx+6.1,-6.1,6.1,z0,z1,t);} /* eje en x=cx, cuerpo hacia -x */
+
+/* ---------- patas ---------- */
+function legOrig(L){
+ const c=L.cfg;
+ box(L.mount,M.servo,-16.7,6.1,-15,7,-6.1,6.1,0);
+ box(L.coxa,M.orig,-8,c.coxa+10,10,14,-7,7,1);
+ box(L.coxa,M.orig,c.coxa-17,c.coxa+8,-9,14,-27,-24,1);
+ servoZ(L.coxa,M.servo,c.coxa,-24,-1.5,2);
+ cylZ(L.coxa,M.orig,0,0,-1.5,0,4);
+ const f=slot(c.L1,8.5);exZ(L.fem,M.orig,f,0,5,4);
+ const t=poly([[-13,9],[26,9],[49,5],[57,5],[57,-5],[49,-5],[26,-9],[-13,-9]]);exZ(L.tib,M.orig,t,5,10,4);
+ box(L.tib,M.servo,-6.3,16.9,-6.1,6.1,10,32.5,0);
+ cylX(L.tib,M.tpu,0,7.5,49,58,7,10);ball(L.tib,M.tpu,58,0,7.5,7,10);
+}
+function legV2(L){
+ const c=L.cfg;
+ box(L.mount,M.servo,-16.7,6.1,-11,11.5,-6.1,6.1,0);
+ cylY(L.mount,M.steel,0,0,13.5,18.5,4.5,3);
+ box(L.coxa,M.v2,-6,c.coxa-8,17,20,-8,8,5);box(L.coxa,M.v2,-6,c.coxa-8,-20,-17,-8,8,5);
+ box(L.coxa,M.v2,c.coxa-14,c.coxa+7,-14,14,-15,-12,5);box(L.coxa,M.v2,c.coxa-14,c.coxa+7,-14,14,12,15,5);
+ box(L.coxa,M.v2,c.coxa-14,c.coxa-8,-20,20,-15,15,5);
+ servoZ(L.coxa,M.servoB,c.coxa,-11,11.5,2);
+ cylZ(L.coxa,M.steel,c.coxa,0,-20,-11.5,4.5,3);
+ const f=slot(c.L1,8);exZ(L.fem,M.v2,f,15.5,18.5,4);exZ(L.fem,M.v2,f,-18.5,-15.5,4);
+ box(L.fem,M.v2,10,c.L1-10,-2,2,-15.5,15.5,4);
+ box(L.tib,M.servo,-6.1,16.7,-6.1,6.1,-11,11.5,0);
+ box(L.tib,M.v2,-10,22,-9,9,12,15,4);box(L.tib,M.v2,-10,22,-9,9,-15,-12,4);
+ cylZ(L.tib,M.steel,0,0,-20,-11.5,4.5,3);
+ const t=poly([[18,11],[c.L2-12,6],[c.L2-12,-6],[18,-11]]);holeC(t,30,0,4.5);holeC(t,44,0,3.6);holeC(t,c.L2-22,0,2.6);
+ exZ(L.tib,M.v2,t,-3,3,4);box(L.tib,M.v2,16,22,-11,11,-15,15,4);
+ ball(L.tib,M.tpu,c.L2-8.5,0,0,8.5,10);cylX(L.tib,M.tpu,0,0,c.L2-17,c.L2-8.5,6.5,10);
+ box(L.tib,M.sens,c.L2-26,c.L2-19,-3,3,3,7,9);
+}
+
+/* ---------- cuerpo y electrónica ---------- */
+function bodyOrig(b,c){
+ const pts=c.ms.map(m=>[m.x,m.z]);const o=outline(pts,14);
+ slabY(b,M.orig,poly(o),-27.75,-24.75,5);slabY(b,M.orig,poly(o),-4.75,-1.75,5);
+ for(const [x,z] of [[30,12],[-30,12],[30,-12],[-30,-12]])cylY(b,M.steel,x,z,-24.75,-4.75,2.5);
+ box(b,M.orig,-21,-19,-24.75,-8.75,-40,40);box(b,M.orig,19,21,-24.75,-8.75,-40,40);
+ box(b,M.lipo,-17,17,-24.75,-7.75,-36,36,6);
+ box(b,M.pca,4,29,1,4,-31,31,7);box(b,M.pca,-29,-4,1,4,-31,31,7);
+ for(const [x,z] of [[45.4,35.4],[-45.4,35.4],[45.4,-35.4],[-45.4,-35.4]])cylY(b,M.steel,x,z,-1.75,36,2.5,6);
+ box(b,M.perf,-50,50,36,37.6,-50,50,6);
+ box(b,M.servo,-14,-11,37.6,46,-26,26,6);box(b,M.servo,11,14,37.6,46,-26,26,6);
+ box(b,M.esp,-14,14,46,50,-26,26,6);box(b,M.servo,-5,5,37.6,52,30,40,8);
+ box(b,M.xl,18,44,37.6,51.6,-26,25,8);box(b,M.xl,-44,-18,37.6,51.6,-26,25,8);
+ for(const s of [-1,1]){box(b,M.pca,s>0?2:-46,s>0?46:-2,-24,-4,-73,-71.4,9);cylZ(b,M.steel,s*12,-14,-80,-73,7.8,9);cylZ(b,M.steel,s*36,-14,-80,-73,7.8,9);}
+ box(b,M.sens,13,19,-26,-12,-66,-64.4,9);box(b,M.sens,-19,-13,-26,-12,-66,-64.4,9);
+}
+function bodyV2(b,c){
+ const pts=c.ms.map(m=>[m.x,m.z]);pts.push([0,-86],[0,86]);
+ const top=poly(outline(pts,18));holeC(top,-22,-38,9);holeC(top,22,-38,9);holeC(top,-22,40,9);holeC(top,22,40,9);holeC(top,0,62,8);
+ const bot=poly(outline(pts,18));holeC(bot,0,-58,9);holeC(bot,0,58,9);holeC(bot,-30,0,6);holeC(bot,30,0,6);
+ slabY(b,M.v2,bot,-16,-13,5);slabY(b,M.v2,top,13,16,5);
+ for(const [x,z] of [[28,30],[-28,30],[28,-30],[-28,-30],[0,-74],[0,74]])cylY(b,M.steel,x,z,-13,13,2.8,5);
+ box(b,M.lipo,-17.5,17.5,-13,6,-37.5,37.5,6);box(b,M.tpu,-18.5,18.5,6,7.2,-8,8,6);
+ box(b,M.xl,21,35,-13,13,-25,26,8);box(b,M.xl,-35,-21,-13,13,-25,26,8);box(b,M.pca,-8,8,7.5,11,-52,-40,8);
+ box(b,M.pcb,-40,40,17,18.6,-40,40,7);box(b,M.esp,-14,14,18.6,25,-30,21,7);
+ box(b,M.pca,17,39,18.6,21.6,-31,31,7);box(b,M.pca,-39,-17,18.6,21.6,-31,31,7);
+ box(b,M.mpu,-8,8,18.6,20.2,25,37,9);
+ for(const x of [-8,8])cylY(b,M.servo,x,-36,18.6,31,5,8);
+ const lid=poly(outline([[0,-44],[0,44],[34,0],[-34,0],[30,-40],[-30,-40],[30,40],[-30,40]],10));slabY(b,M.lid,lid,32,34);
+ box(b,M.v2,-28,28,-16,6,-98,-92,9);box(b,M.v2,-28,28,-16,-13,-98,-80,9);
+ for(const s of [-1,1]){const g=new THREE.Group();g.position.set(s*14,-2,-99);g.rotation.set(rad(12),s*rad(-15),0);b.add(g);
+  box(g,M.sens,-6,6,-6,6,-2,0,9);const cone=new THREE.Mesh(new THREE.ConeGeometry(22,120,24,1,true),M.cone);cone.rotation.x=-Math.PI/2;cone.position.z=-61;g.add(cone);}
+ const g=new THREE.Group();g.position.set(0,-12,-99);g.rotation.x=rad(-45);b.add(g);box(g,M.sens,-6,6,-6,6,-2,0,9);
+ const cone=new THREE.Mesh(new THREE.ConeGeometry(14,70,24,1,true),M.cone);cone.rotation.x=-Math.PI/2;cone.position.z=-36;g.add(cone);
+}
+const rad=d=>d*Math.PI/180;
+
+function buildRobot(key){
+ const c=Object.assign({},R[key]);c.ms=[];
+ for(const [x,z,a] of c.mounts){c.ms.push({x,z,a});c.ms.push({x:-x,z,a:180-a});}
+ const root=new THREE.Group(), body=new THREE.Group();root.add(body);
+ const legs=c.ms.map((m,i)=>{
+  const mount=new THREE.Group();mount.position.set(m.x,0,m.z);mount.rotation.y=rad(m.a);body.add(mount);
+  const coxa=new THREE.Group();mount.add(coxa);
+  const fem=new THREE.Group();fem.position.x=c.coxa;coxa.add(fem);
+  const tib=new THREE.Group();tib.position.x=c.L1;fem.add(tib);
+  const L={cfg:c,m,mount,coxa,fem,tib,grp:[0,1,1,0,0,1][i]};
+  (key==='o'?legOrig:legV2)(L);return L;});
+ (key==='o'?bodyOrig:bodyV2)(body,c);
+ const cogM=ball(root,M.cog,0,0,0,6);cogM.castShadow=false;
+ const ln=new THREE.Mesh(new THREE.CylinderGeometry(.8,.8,1,8),M.cog);root.add(ln);
+ const dot=new THREE.Mesh(new THREE.CircleGeometry(7,24),M.cog);dot.rotation.x=-Math.PI/2;dot.position.y=.6;root.add(dot);
+ const tex=gridTex();const floor=new THREE.Mesh(new THREE.PlaneGeometry(300,420),new THREE.MeshStandardMaterial({map:tex,transparent:true,roughness:1}));
+ floor.rotation.x=-Math.PI/2;floor.receiveShadow=true;tex.repeat.set(300/40,420/40);root.add(floor);
+ scene.add(root);
+ const S=window.__HEX.stats(c,c.fem);
+ return {key,c,root,body,legs,cogM,ln,dot,tex,floor,fem:c.fem,H:S.H,cogRel:S.cogRel,odo:0};
+}
+function gridTex(){const cv=document.createElement('canvas');cv.width=cv.height=128;const x=cv.getContext('2d');
+ const t=new THREE.CanvasTexture(cv);t.wrapS=t.wrapT=THREE.RepeatWrapping;t.userData={cv,x};return t;}
+function paintGrid(t,dark){const {cv,x}=t.userData;x.clearRect(0,0,128,128);x.fillStyle=dark?'rgba(255,255,255,.035)':'rgba(0,0,0,.035)';x.fillRect(0,0,128,128);
+ x.strokeStyle=dark?'rgba(255,255,255,.16)':'rgba(0,0,0,.16)';x.lineWidth=3;x.strokeRect(0,0,128,128);t.needsUpdate=true;}
+
+const robots={o:buildRobot('o'),v:buildRobot('v')};
+
+/* ---------- cinemática inversa y marcha trípode ---------- */
+function solve(L,H,p,stride,lift){
+ const c=L.cfg,m=L.m,Rf=c.coxa+c.L1*Math.cos(rad(p.fem));
+ const q=(p.t+L.grp*.5)%1;let off,up=0;
+ if(q<.5){off=stride/2-stride*(q/.5);}else{const s=(q-.5)/.5;off=-stride/2+stride*s;up=lift*Math.sin(Math.PI*s);}
+ const a=rad(m.a);const nx=Rf*Math.cos(a),nz=-Rf*Math.sin(a)-off;
+ const fx=nx*Math.cos(a)-nz*Math.sin(a),fz=nx*Math.sin(a)+nz*Math.cos(a),fy=-H+up;
+ L.coxa.rotation.y=Math.atan2(-fz,fx);
+ const r=Math.hypot(fx,fz)-c.coxa,h=fy;let D=Math.hypot(r,h);D=Math.min(D,c.L1+c.L2-.5);
+ const a1=Math.atan2(h,r)+Math.acos(Math.max(-1,Math.min(1,(c.L1*c.L1+D*D-c.L2*c.L2)/(2*c.L1*D))));
+ const phi=Math.atan2(h-c.L1*Math.sin(a1),r-c.L1*Math.cos(a1));
+ L.fem.rotation.z=a1;L.tib.rotation.z=phi-a1;
+}
+const T=1.4;let t=0,walking=true,high=false,showCog=true,mode='b',sel=0;
+function updateRobot(rb,dt){
+ const c=rb.c,target=(rb.key==='v'&&high)?c.femHigh:c.fem;
+ rb.fem+= (target-rb.fem)*Math.min(1,dt*3);
+ const H=c.L2-c.L1*Math.sin(rad(rb.fem));
+ const Rf=c.coxa+c.L1*Math.cos(rad(rb.fem)),stride=2*Rf*Math.sin(rad(c.gait));
+ const lift=c.lift+(rb.key==='v'&&high?6:0);
+ rb.body.position.y=H;
+ for(const L of rb.legs)solve(L,H,{t,fem:rb.fem},walking?stride:0,walking?lift:0);
+ if(walking){rb.tex.offset.y+=(2*stride/T)*dt/40;}
+ const cy=H+rb.cogRel;rb.cogM.position.y=cy;rb.ln.position.y=cy/2;rb.ln.scale.y=cy;
+ rb.cogM.visible=rb.ln.visible=rb.dot.visible=showCog;
+}
+
+/* ---------- cámara ---------- */
+const cam={th:rad(150),ph:rad(58),d:720,tx:0,ty:22,tz:0};
+const VIEWS={tq:[150,58],fr:[180,84],si:[90,84],up:[180,4]};
+function place(){const {th,ph,d}=cam;camera.position.set(cam.tx+d*Math.sin(ph)*Math.sin(th),cam.ty+d*Math.cos(ph),cam.tz+d*Math.sin(ph)*Math.cos(th));camera.lookAt(cam.tx,cam.ty,cam.tz);}
+function setMode(m){mode=m;
+ robots.o.root.visible=m!=='v';robots.v.root.visible=m!=='o';
+ robots.o.root.position.x=m==='b'?155:0;robots.v.root.position.x=m==='b'?-155:0;
+ cam.d=m==='b'?820:540;
+ document.getElementById('tagO').hidden=m!=='b';document.getElementById('tagV').hidden=m!=='b';
+ for(const k of ['o','v','b'])document.getElementById('m-'+k).setAttribute('aria-pressed',String(k===m));place();draw();}
+const ptr=new Map();let pinch0=0;
+const cv=renderer.domElement;
+cv.addEventListener('pointerdown',e=>{cv.setPointerCapture(e.pointerId);ptr.set(e.pointerId,{x:e.clientX,y:e.clientY});if(ptr.size===2){const p=[...ptr.values()];pinch0=Math.hypot(p[0].x-p[1].x,p[0].y-p[1].y);}});
+cv.addEventListener('pointermove',e=>{if(!ptr.has(e.pointerId))return;const pr=ptr.get(e.pointerId);
+ if(ptr.size===1){cam.th-=(e.clientX-pr.x)*.008;cam.ph=Math.max(.05,Math.min(1.5,cam.ph-(e.clientY-pr.y)*.006));}
+ ptr.set(e.pointerId,{x:e.clientX,y:e.clientY});
+ if(ptr.size===2){const p=[...ptr.values()];const d=Math.hypot(p[0].x-p[1].x,p[0].y-p[1].y);if(pinch0){cam.d=Math.max(220,Math.min(1600,cam.d*pinch0/d));}pinch0=d;}
+ place();draw();});
+const up=e=>{ptr.delete(e.pointerId);pinch0=0;};cv.addEventListener('pointerup',up);cv.addEventListener('pointercancel',up);
+cv.addEventListener('wheel',e=>{e.preventDefault();cam.d=Math.max(220,Math.min(1600,cam.d*(1+Math.sign(e.deltaY)*.1)));place();draw();},{passive:false});
+document.querySelectorAll('[data-v]').forEach(b=>b.addEventListener('click',()=>{const v=VIEWS[b.dataset.v];cam.th=rad(v[0]);cam.ph=rad(v[1]);place();draw();}));
+for(const k of ['o','v','b'])document.getElementById('m-'+k).addEventListener('click',()=>setMode(k));
+const wb=document.getElementById('walk');wb.addEventListener('click',()=>{walking=!walking;wb.textContent=walking?'Pausar':'Caminar';wb.setAttribute('aria-pressed',String(walking));draw();});
+const hb=document.getElementById('high');hb.addEventListener('click',()=>{high=!high;hb.setAttribute('aria-pressed',String(high));if(mode==='o')setMode('v');kick();});
+const cb=document.getElementById('cog');cb.addEventListener('click',()=>{showCog=!showCog;cb.setAttribute('aria-pressed',String(showCog));draw();});
+
+function select(id){sel=sel===id?0:id;
+ for(const o of tagged)o.material=(sel&&o.userData.tag===sel)?M.hi:o.userData.base;
+ document.querySelectorAll('.mej').forEach(b=>b.setAttribute('aria-pressed',String(+b.dataset.sel===sel)));draw();}
+document.addEventListener('click',e=>{const b=e.target.closest('[data-sel]');if(!b)return;const id=+b.dataset.sel;
+ if(b.classList.contains('see')){sel=0;select(id);if(mode==='o')setMode('b');stage.scrollIntoView({behavior:'smooth',block:'center'});}else select(id);});
+
+/* ---------- tema, tamaño y animación ---------- */
+function applyTheme(){const cs=getComputedStyle(document.documentElement);const bg=cs.getPropertyValue('--stage').trim()||'#dcd8d1';
+ const probe=document.createElement('i');probe.style.color='var(--stage)';document.body.appendChild(probe);const col=getComputedStyle(probe).color;probe.remove();
+ const m=col.match(/[\d.]+/g);if(m)scene.background=new THREE.Color(+m[0]/255,+m[1]/255,+m[2]/255);else scene.background=new THREE.Color(bg);
+ const dark=m?(+m[0]+ +m[1]+ +m[2])/3<110:false;
+ for(const r of Object.values(robots))paintGrid(r.tex,dark);draw();}
+function resize(){const w=stage.clientWidth,h=stage.clientHeight;renderer.setSize(w,h,false);camera.aspect=w/h;camera.updateProjectionMatrix();
+ if(w<560&&mode==='b'){cam.d=1050;}place();draw();}
+const ro=new ResizeObserver(resize);ro.observe(stage);
+const mq=matchMedia('(prefers-color-scheme: dark)');mq.addEventListener&&mq.addEventListener('change',applyTheme);
+new MutationObserver(applyTheme).observe(document.documentElement,{attributes:true,attributeFilter:['data-theme']});
+const reduce=matchMedia('(prefers-reduced-motion: reduce)').matches;if(reduce){walking=false;wb.textContent='Caminar';wb.setAttribute('aria-pressed','false');}
+let last=performance.now(),raf=0;
+function frame(now){raf=0;const dt=Math.min(.05,(now-last)/1000);last=now;
+ if(walking)t=(t+dt/T)%1;
+ updateRobot(robots.o,dt);updateRobot(robots.v,dt);
+ renderer.render(scene,camera);
+ const settling=Math.abs(robots.v.fem-((high)?R.v.femHigh:R.v.fem))>.05;
+ if(walking||settling)kick();}
+function kick(){if(!raf){last=performance.now();raf=requestAnimationFrame(frame);}}
+function draw(){if(!raf)raf=requestAnimationFrame(frame);}
+applyTheme();setMode('b');resize();kick();
+}}
+}
+</script>
+
+</body>
+</html>
